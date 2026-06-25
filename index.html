@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#0f1115" />
+    <meta
+      name="description"
+      content="Calles Reales: GTA top-down sobre mapas reales de Tijuana y Rosarito (OpenStreetMap)."
+    />
+    <title>Calles Reales — TJ/Rosarito</title>
+
+    <link rel="manifest" href="manifest.webmanifest" />
+    <link rel="icon" href="icons/icon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="icons/icon.svg" />
+
+    <!-- MapLibre GL JS (render del mapa, datos OSM) -->
+    <link
+      href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css"
+      rel="stylesheet"
+    />
+    <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+
+    <link rel="stylesheet" href="css/style.css" />
+  </head>
+  <body>
+    <!-- Pantalla de carga / inicio -->
+    <div id="splash" class="splash">
+      <div class="splash-card">
+        <h1>Calles Reales</h1>
+        <p class="sub">GTA top-down sobre mapas reales</p>
+        <p class="zona" id="splash-zona">Cargando zona…</p>
+        <button id="btn-jugar" class="btn-primary">Jugar</button>
+        <p class="credito-osm">© OpenStreetMap contributors</p>
+      </div>
+    </div>
+
+    <!-- Mundo del juego -->
+    <div id="game">
+      <div id="map"></div>
+
+      <!-- Avatar del jugador, fijo en el centro de la pantalla -->
+      <div id="player" class="player" aria-hidden="true">
+        <div class="player-body"></div>
+      </div>
+
+      <!-- HUD -->
+      <header class="hud-top">
+        <div class="hud-zona" id="hud-zona"></div>
+        <button id="btn-recentrar" class="hud-btn" title="Centrar en el jugador">⊙</button>
+      </header>
+
+      <div class="hud-aviso" id="hud-aviso"></div>
+
+      <!-- Controles táctiles (D-pad) -->
+      <div id="dpad" class="dpad">
+        <button class="dpad-btn up" data-dir="up" aria-label="Arriba">▲</button>
+        <button class="dpad-btn left" data-dir="left" aria-label="Izquierda">◀</button>
+        <button class="dpad-btn right" data-dir="right" aria-label="Derecha">▶</button>
+        <button class="dpad-btn down" data-dir="down" aria-label="Abajo">▼</button>
+      </div>
+
+      <!-- Crédito OSM siempre visible (obligatorio) -->
+      <div class="credito-mapa" id="credito-mapa"></div>
+    </div>
+
+    <!-- Ficha informativa de un POI -->
+    <div id="ficha" class="ficha oculto" role="dialog" aria-modal="true">
+      <div class="ficha-card">
+        <button id="ficha-cerrar" class="ficha-cerrar" aria-label="Cerrar">✕</button>
+        <div class="ficha-cabecera">
+          <span class="ficha-icono" id="ficha-icono">📍</span>
+          <div>
+            <h2 id="ficha-nombre">Lugar</h2>
+            <p class="ficha-tipo" id="ficha-tipo"></p>
+          </div>
+        </div>
+        <dl class="ficha-datos" id="ficha-datos"></dl>
+        <a id="ficha-osm" class="ficha-osm" target="_blank" rel="noopener">
+          Ver en OpenStreetMap ↗
+        </a>
+      </div>
+    </div>
+
+    <script type="module" src="js/app.js"></script>
+  </body>
+</html>

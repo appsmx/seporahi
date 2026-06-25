@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <!-- Fondo a sangre completa para zona segura "maskable" -->
+  <rect width="512" height="512" fill="#0f1115"/>
+  <g transform="translate(96 96) scale(0.625)">
+    <g stroke="#2c313d" stroke-width="22" fill="none">
+      <path d="M70 150 H442"/>
+      <path d="M70 360 H442"/>
+      <path d="M170 60 V452"/>
+      <path d="M340 60 V452"/>
+    </g>
+    <path d="M340 150 a40 40 0 1 0 0.1 0 Z" fill="#38bdf8"/>
+    <circle cx="170" cy="360" r="30" fill="#ff4d4d" stroke="#fff" stroke-width="8"/>
+  </g>
+</svg>
