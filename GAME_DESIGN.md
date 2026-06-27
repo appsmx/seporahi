@@ -43,8 +43,9 @@ Muestra los tags reales de OSM de forma legible:
 ## Roadmap por fases
 - **Fase 1 (actual):** esqueleto PWA, mapa real de la zona, mover personaje,
   tocar POI y ver ficha. ✅ objetivo de esta sesión.
-- **Fase 2:** colisiones con edificios/calles (usar geometría OSM), límites de
-  la colonia, mini-misiones ("visita 3 farmacias").
+- **Fase 2 (completada ✅):** colisiones con edificios (geometría OSM), límite de
+  la colonia, mini-misión ("visita N farmacias") y selector de colonia
+  (TJ Centro / Rosarito Centro).
 - **Fase 3:** capa de juego con Phaser, sprites animados, vehículos.
 - **Fase 4:** modo historia / misiones informativas, NPCs, sonido.
 - **Fase 5:** offline robusto (cache de tiles y POIs por zona), más colonias.

@@ -2,6 +2,7 @@
 // El avatar queda fijo al centro de la pantalla y la cámara (mapa) lo sigue.
 import { CONFIG } from "./config.js";
 import { getMapa } from "./map.js";
+import { hayColision, dentroDeLimite } from "./world.js";
 
 const METROS_POR_GRADO_LAT = 111320;
 
@@ -58,10 +59,22 @@ export class Jugador {
       const metrosNorte = dy * distancia;
       const metrosEste = dx * distancia;
 
-      this.lat += metrosNorte / METROS_POR_GRADO_LAT;
-      this.lng +=
+      const dLat = metrosNorte / METROS_POR_GRADO_LAT;
+      const dLng =
         metrosEste /
         (METROS_POR_GRADO_LAT * Math.cos((this.lat * Math.PI) / 180));
+
+      // Si por accidente el jugador nació dentro de un edificio, permitimos que
+      // salga (no le aplicamos colisión hasta que esté en zona libre).
+      const atascado = hayColision(this.lat, this.lng);
+      const permitido = (lat, lng) =>
+        dentroDeLimite(lat, lng) && (atascado || !hayColision(lat, lng));
+
+      // Movimiento por ejes: deslizar a lo largo de las paredes.
+      const candLat = this.lat + dLat;
+      const candLng = this.lng + dLng;
+      if (permitido(candLat, this.lng)) this.lat = candLat;
+      if (permitido(this.lat, candLng)) this.lng = candLng;
 
       // heading en pantalla: 0 = arriba (norte), gira en sentido horario.
       this.heading = (Math.atan2(dx, dy) * 180) / Math.PI;

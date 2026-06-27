@@ -4,6 +4,11 @@ import { CONFIG } from "./config.js";
 import { getMapa } from "./map.js";
 
 const marcadores = [];
+const pois = []; // [{ id, lat, lng, cat, tags, amenity, elMarker }]
+
+export function getPOIs() {
+  return pois;
+}
 
 // Etiquetas e iconos para categorías comunes de OSM (en español).
 const CATEGORIAS = {
@@ -126,10 +131,32 @@ export async function cargarPOIs(onFicha) {
     });
 
     marcadores.push(marcador);
+    pois.push({
+      id: `${el.type}/${el.id}`,
+      lat,
+      lng,
+      cat,
+      tags,
+      amenity: tags.amenity || null,
+      elMarker,
+    });
     agregados++;
   }
 
   return agregados;
+}
+
+// Marca visualmente un POI como visitado (para las misiones).
+export function marcarVisitado(id) {
+  const poi = pois.find((p) => p.id === id);
+  if (poi && poi.elMarker) poi.elMarker.classList.add("poi-visitado");
+}
+
+// Resalta los POIs objetivo de una misión (p. ej. todas las farmacias).
+export function resaltarCategoria(amenityValor) {
+  for (const p of pois) {
+    if (p.amenity === amenityValor) p.elMarker.classList.add("poi-objetivo");
+  }
 }
 
 // ====== Ficha informativa ======
