@@ -40,13 +40,26 @@ Muestra los tags reales de OSM de forma legible:
 - Horario (`opening_hours`), teléfono (`phone`/`contact:phone`), web (`website`).
 - Enlace "Ver en OpenStreetMap".
 
+## Notas / comentarios de la comunidad (Fase 3)
+El jugador puede dejar **comentarios** (texto + foto opcional) en puntos que
+elija o sobre un POI concreto, para que otros se informen.
+- Se anclan a coordenadas reales y se muestran como marcadores (💬 / 📷).
+- **Persistencia:** `localStorage` por colonia (viven en ESE dispositivo).
+- **Compartir:** Exportar / Importar archivo JSON de notas (sin backend).
+- **Limitación conocida:** el compartir automático entre usuarios requiere un
+  backend (p. ej. Supabase/Firebase) o un repositorio de "notas comunitarias".
+  Propuesto para una fase futura (ver PROGRESO.md).
+- Fotos: se reescalan (máx. 900 px) y comprimen a JPEG para caber en storage.
+
 ## Roadmap por fases
 - **Fase 1 (actual):** esqueleto PWA, mapa real de la zona, mover personaje,
   tocar POI y ver ficha. ✅ objetivo de esta sesión.
 - **Fase 2 (completada ✅):** colisiones con edificios (geometría OSM), límite de
   la colonia, mini-misión ("visita N farmacias") y selector de colonia
   (TJ Centro / Rosarito Centro).
-- **Fase 3:** capa de juego con Phaser, sprites animados, vehículos.
+- **Fase 3 (completada ✅):** capa de juego con **Phaser** (sprites animados),
+  **vehículos** que se pueden conducir, y **notas/comentarios de la comunidad**
+  con foto opcional ancladas a puntos o POIs (guardado local + exportar/importar).
 - **Fase 4:** modo historia / misiones informativas, NPCs, sonido.
 - **Fase 5:** offline robusto (cache de tiles y POIs por zona), más colonias.
 

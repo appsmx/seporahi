@@ -23,6 +23,8 @@
       rel="stylesheet"
     />
     <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+    <!-- Phaser (capa de juego: sprites animados y vehículos) -->
+    <script src="https://cdn.jsdelivr.net/npm/phaser@3.80.1/dist/phaser.min.js"></script>
 
     <link rel="stylesheet" href="css/style.css" />
   </head>
@@ -50,6 +52,9 @@
         <div class="player-body"></div>
       </div>
 
+      <!-- Capa de juego Phaser (sprites/vehículos), sobre el mapa -->
+      <div id="phaser" class="phaser-capa"></div>
+
       <!-- HUD -->
       <header class="hud-top">
         <div class="hud-zona" id="hud-zona"></div>
@@ -69,6 +74,12 @@
         <button class="dpad-btn down" data-dir="down" aria-label="Abajo">▼</button>
       </div>
 
+      <!-- Botones de acción -->
+      <div class="acciones">
+        <button id="btn-nota" class="accion-btn" title="Agregar nota aquí">📝</button>
+        <button id="btn-vehiculo" class="accion-btn" title="Subir/bajar del vehículo (F)">🚗</button>
+      </div>
+
       <!-- Crédito OSM siempre visible (obligatorio) -->
       <div class="credito-mapa" id="credito-mapa"></div>
     </div>
@@ -85,9 +96,53 @@
           </div>
         </div>
         <dl class="ficha-datos" id="ficha-datos"></dl>
+        <div class="ficha-comentarios" id="ficha-comentarios"></div>
         <a id="ficha-osm" class="ficha-osm" target="_blank" rel="noopener">
           Ver en OpenStreetMap ↗
         </a>
+      </div>
+    </div>
+
+    <!-- Formulario para agregar nota / comentario -->
+    <div id="nota-form" class="ficha oculto" role="dialog" aria-modal="true">
+      <div class="ficha-card">
+        <button id="nota-form-cancelar" class="ficha-cerrar" aria-label="Cerrar">✕</button>
+        <div class="ficha-cabecera">
+          <span class="ficha-icono">📝</span>
+          <div>
+            <h2>Agregar comentario</h2>
+            <p class="ficha-tipo" id="nota-form-destino"></p>
+          </div>
+        </div>
+        <textarea id="nota-texto" class="nota-texto" rows="3"
+          placeholder="Escribe algo útil sobre este lugar…"></textarea>
+        <label class="nota-foto-label">
+          📷 Añadir foto (opcional)
+          <input type="file" id="nota-foto" accept="image/*" capture="environment" hidden />
+        </label>
+        <img id="nota-foto-preview" class="nota-foto-preview" alt="Vista previa" style="display:none" />
+        <button id="nota-form-guardar" class="btn-primary nota-guardar">Guardar</button>
+        <div class="nota-compartir">
+          <button id="nota-exportar" class="nota-mini">⬇️ Exportar notas</button>
+          <label class="nota-mini" for="nota-importar-file">⬆️ Importar notas</label>
+          <input type="file" id="nota-importar-file" accept="application/json" hidden />
+        </div>
+      </div>
+    </div>
+
+    <!-- Vista de una nota existente -->
+    <div id="nota-vista" class="ficha oculto" role="dialog" aria-modal="true">
+      <div class="ficha-card">
+        <button id="nota-vista-cerrar" class="ficha-cerrar" aria-label="Cerrar">✕</button>
+        <div class="ficha-cabecera">
+          <span class="ficha-icono">💬</span>
+          <div>
+            <h2 id="nota-vista-lugar">Nota</h2>
+            <p class="ficha-tipo" id="nota-vista-fecha"></p>
+          </div>
+        </div>
+        <p id="nota-vista-texto" class="nota-vista-texto"></p>
+        <img id="nota-vista-foto" class="nota-vista-foto" alt="Foto de la nota" style="display:none" />
       </div>
     </div>
 

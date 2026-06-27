@@ -34,9 +34,18 @@ Luego abre `http://localhost:8080` y pulsa **Jugar**.
 También se puede publicar tal cual en **GitHub Pages** (carpeta raíz).
 
 ## Controles
-- **Teclado:** W A S D o flechas.
-- **Táctil:** D-pad en la esquina inferior izquierda.
+- **Teclado:** W A S D o flechas para moverte. **F** o **Enter** para subir/bajar de un vehículo.
+- **Táctil:** D-pad (abajo-izquierda). Botón **🚗** subir/bajar del coche; botón **📝** dejar una nota.
 - **⊙** centra la cámara en el jugador.
+
+## Funciones
+- **Fase 1:** PWA + mapa real + personaje + fichas de POI (OSM).
+- **Fase 2:** colisiones con edificios reales, límite de la colonia, mini-misión
+  ("visita farmacias") y selector de colonia (TJ / Rosarito).
+- **Fase 3:** capa de juego con **Phaser** (sprite animado), **vehículos**
+  conducibles, y **comentarios de la comunidad** (texto + foto) anclados a
+  puntos o POIs. Las notas se guardan en el dispositivo; usa **Exportar/Importar**
+  para compartirlas (el compartir automático entre usuarios necesitaría backend).
 
 ## Estructura
 ```
