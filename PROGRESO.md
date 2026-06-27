@@ -3,8 +3,9 @@
 > Bitácora del proyecto. Se actualiza al final de cada sesión.
 
 ## Estado general
-- **Fase actual:** Fase 1 — esqueleto jugable sobre mapa real.
-- **Zona de arranque:** Zona Centro, Tijuana (Av. Revolución) — `32.5325, -117.0382`.
+- **Fase actual:** Fase 2 — colisiones, límites y mini-misiones. ✅ completada.
+- **Zonas jugables:** Zona Centro TJ (`32.5325,-117.0382`, r=600 m) y Centro de
+  Rosarito (`32.3625,-117.0555`, r=700 m). Selector en el inicio.
 
 ## Sesión 1 ✅ (completada)
 Objetivos de la sesión:
@@ -43,11 +44,51 @@ Objetivos de la sesión:
 - Límites del mundo a la colonia + colisiones con geometría OSM (Fase 2).
 - Selector de colonia (TJ/Rosarito) en el splash.
 
+## Sesión 2 ✅ (completada)
+Objetivo: Fase 2 — colisiones, límites y mini-misiones.
+1. [x] Colisiones con la geometría real de OSM (edificios).
+2. [x] Límite del mundo al radio de la colonia.
+3. [x] Mini-misión: "visita N farmacias".
+4. [x] Selector de colonia (TJ Centro / Rosarito Centro) en el inicio.
+
+### Qué se construyó
+- **`js/geo.js`:** utilidades geográficas — `distanciaMetros` (equirectangular),
+  `puntoEnPoligono` (ray-casting), bbox y `circuloGeoJSON`.
+- **`js/world.js`:** descarga edificios (`way[building]` con `out geom`) vía
+  Overpass, los dibuja como relleno + borde en el mapa, dibuja el círculo de
+  límite (línea punteada), y expone `hayColision(lat,lng)` y
+  `dentroDeLimite(lat,lng)`.
+- **`js/player.js`:** movimiento con colisión y límite, **deslizamiento por ejes**
+  (resbala a lo largo de paredes); si el jugador nace dentro de un edificio,
+  puede salir (no se queda atascado).
+- **`js/poi.js`:** ahora guarda la lista de POIs (`getPOIs`), permite
+  `marcarVisitado(id)` y `resaltarCategoria(amenity)`.
+- **`js/mission.js`:** misión "visita N farmacias" por **proximidad real**
+  (radio 22 m), HUD de progreso, objetivo ajustado al número real de farmacias
+  mapeadas en la zona, aviso al completar.
+- **`js/config.js`:** `zonas` (TJ Centro + Rosarito Centro), `seleccionarZona`,
+  y config de `colision` y `mision`.
+- **UI:** selector de colonia en el splash, HUD de misión, estilos de
+  marcadores objetivo/visitado. `sw.js` v2 cachea los módulos nuevos.
+
+### Validación
+- `node --check` OK en todos los módulos (incl. geo/world/mission).
+- Consulta de edificios a Overpass: 200 OK, 1200 edificios con geometría real
+  en la Zona Centro de TJ.
+- Pruebas de lógica de `geo.js` con polígono conocido: punto-en-polígono y
+  distancia (0.001° lat ≈ 111.2 m) correctos.
+
+### Notas / limitaciones conocidas
+- Colisión punto a punto (el jugador es un punto); suficiente para top-down.
+- Solo edificios `way[building]`; los multipolígonos (relaciones) se omiten.
+- El jugador puede empezar sobre una calle; si naciera dentro de un edificio,
+  el sistema le permite salir.
+
 ## Pendientes / próximas sesiones
-- Colisiones con la geometría OSM (Fase 2).
-- Selector de colonia (TJ/Rosarito).
-- Cache offline de teselas y POIs por zona.
-- Migrar capa de juego a Phaser (Fase 3).
+- Colisión con un radio del jugador (no solo punto) para sentirse más sólido.
+- Vehículos / velocidad variable (Fase 3) y migración a Phaser.
+- Misiones encadenadas e informativas (recorridos por POIs).
+- Cache offline de POIs y edificios por zona.
 
 ## Notas técnicas
 - Sin bundler: HTML/CSS/JS vanilla + ES modules.

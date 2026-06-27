@@ -32,7 +32,10 @@
       <div class="splash-card">
         <h1>Calles Reales</h1>
         <p class="sub">GTA top-down sobre mapas reales</p>
-        <p class="zona" id="splash-zona">Cargando zona…</p>
+
+        <p class="selector-titulo">Elige tu colonia</p>
+        <div id="selector-zona" class="selector-zona"><!-- botones por JS --></div>
+
         <button id="btn-jugar" class="btn-primary">Jugar</button>
         <p class="credito-osm">© OpenStreetMap contributors</p>
       </div>
@@ -52,6 +55,9 @@
         <div class="hud-zona" id="hud-zona"></div>
         <button id="btn-recentrar" class="hud-btn" title="Centrar en el jugador">⊙</button>
       </header>
+
+      <!-- HUD de misión -->
+      <div class="mision oculto" id="mision"></div>
 
       <div class="hud-aviso" id="hud-aviso"></div>
 

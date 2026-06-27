@@ -2,12 +2,48 @@
 // La memoria del proyecto vive en GAME_DESIGN.md / PROGRESO.md / steering.
 
 export const CONFIG = {
-  // Zona de arranque (Fase 1): Zona Centro, Tijuana (Av. Revolución).
+  // Colonias jugables (selector en el inicio). Datos: OpenStreetMap.
+  zonas: {
+    tj_centro: {
+      id: "tj_centro",
+      nombre: "Zona Centro, Tijuana (Av. Revolución)",
+      ciudad: "Tijuana",
+      centro: { lat: 32.5325, lng: -117.0382 },
+      radioMetros: 600,
+    },
+    rosarito_centro: {
+      id: "rosarito_centro",
+      nombre: "Centro de Rosarito (Blvd. Benito Juárez)",
+      ciudad: "Rosarito",
+      centro: { lat: 32.3625, lng: -117.0555 },
+      radioMetros: 700,
+    },
+  },
+
+  // Zona activa (se asigna al elegir colonia en el inicio).
+  // Por defecto: Zona Centro de Tijuana (zona de arranque de la Fase 1).
   zona: {
+    id: "tj_centro",
     nombre: "Zona Centro, Tijuana (Av. Revolución)",
+    ciudad: "Tijuana",
     centro: { lat: 32.5325, lng: -117.0382 },
     // Radio (m) alrededor del centro donde buscamos POIs y limitamos el mundo.
     radioMetros: 600,
+  },
+
+  // Colisiones con la geometría real de OSM (edificios).
+  colision: {
+    activa: true,
+    // Margen (m) extra del borde para que el jugador no se pegue al límite.
+    margenLimiteM: 8,
+  },
+
+  // Mini-misión de la Fase 2.
+  mision: {
+    categoria: "pharmacy", // amenity de OSM
+    etiqueta: "farmacias",
+    objetivo: 3, // se ajusta al número real disponible en la zona
+    radioVisitaM: 22, // distancia para "visitar" un POI
   },
 
   // Vista del mapa: top-down (cenital), sin inclinación.
@@ -45,3 +81,19 @@ export const CONFIG = {
       '© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a> · © <a href="https://carto.com/attributions" target="_blank" rel="noopener">CARTO</a>',
   },
 };
+
+
+// Fija la colonia activa a partir de su id (muta CONFIG.zona en el sitio para
+// que el resto de módulos, que leen CONFIG.zona en tiempo de ejecución, la usen).
+export function seleccionarZona(id) {
+  const z = CONFIG.zonas[id];
+  if (!z) return CONFIG.zona;
+  CONFIG.zona = {
+    id: z.id,
+    nombre: z.nombre,
+    ciudad: z.ciudad,
+    centro: { lat: z.centro.lat, lng: z.centro.lng },
+    radioMetros: z.radioMetros,
+  };
+  return CONFIG.zona;
+}
