@@ -6,8 +6,11 @@ import { CONFIG, seleccionarZona } from "./config.js";
 import { crearMapa, getMapa, esperarCarga } from "./map.js";
 import { Jugador } from "./player.js";
 import { cargarPOIs, mostrarFicha, cerrarFicha } from "./poi.js";
-import { cargarMundo } from "./world.js";
+import { cargarMundo, hayColision, dentroDeLimite } from "./world.js";
 import { iniciarMision } from "./mission.js";
+import { generarVehiculos } from "./vehicles.js";
+import { iniciarRenderer } from "./game.js";
+import { iniciarNotas, cargarNotas } from "./notes.js";
 
 let jugador = null;
 let zonaElegida = CONFIG.zona.id; // por defecto: TJ Centro
@@ -62,14 +65,33 @@ async function iniciarJuego() {
     aviso("No se pudo cargar la geometría (Overpass). Sin colisiones por ahora.", 4500);
   }
 
+  // Generar vehículos en posiciones libres (calle, no edificios).
+  generarVehiculos((lat, lng) => dentroDeLimite(lat, lng) && !hayColision(lat, lng));
+
   // El jugador se crea después de fijar la zona (lee CONFIG.zona.centro).
   jugador = new Jugador();
+  jugador.onMensaje = (txt) => aviso(txt, 2600);
   jugador.iniciar();
+
+  // Capa de juego Phaser (sprites + vehículos). Si carga, ocultamos el avatar DOM.
+  const conPhaser = iniciarRenderer(jugador);
+  if (conPhaser) {
+    const dom = document.getElementById("player");
+    if (dom) dom.style.display = "none";
+  }
+
+  // Notas / comentarios de la comunidad (con foto), guardadas por colonia.
+  iniciarNotas({ jugador, onAviso: (t) => aviso(t, 3000) });
+  cargarNotas(CONFIG.zona.id);
 
   document.getElementById("btn-recentrar").addEventListener("click", () => {
     const { lat, lng } = jugador.posicion();
     getMapa().easeTo({ center: [lng, lat], zoom: CONFIG.vista.zoom });
   });
+
+  document
+    .getElementById("btn-vehiculo")
+    .addEventListener("click", () => jugador.alternarVehiculo());
 
   // Cargar POIs reales desde OSM.
   try {

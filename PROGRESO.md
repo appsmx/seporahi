@@ -3,7 +3,7 @@
 > Bitácora del proyecto. Se actualiza al final de cada sesión.
 
 ## Estado general
-- **Fase actual:** Fase 2 — colisiones, límites y mini-misiones. ✅ completada.
+- **Fase actual:** Fase 3 — Phaser, vehículos y notas de la comunidad. ✅ completada.
 - **Zonas jugables:** Zona Centro TJ (`32.5325,-117.0382`, r=600 m) y Centro de
   Rosarito (`32.3625,-117.0555`, r=700 m). Selector en el inicio.
 
@@ -84,11 +84,52 @@ Objetivo: Fase 2 — colisiones, límites y mini-misiones.
 - El jugador puede empezar sobre una calle; si naciera dentro de un edificio,
   el sistema le permite salir.
 
+## Sesión 3 ✅ (completada)
+Objetivo: Fase 3 — Phaser, sprites animados, vehículos + (a petición del usuario)
+comentarios/fotos en puntos.
+1. [x] Capa de juego con **Phaser** superpuesta al mapa (canvas transparente).
+2. [x] **Sprite del jugador animado** (caminar) generado proceduralmente.
+3. [x] **Vehículos** conducibles (subir/bajar con F/Enter o botón 🚗), más
+   rápidos, con colisiones y límite respetados.
+4. [x] **Notas/comentarios de la comunidad** con **foto** opcional, en puntos
+   elegidos o sobre POIs; persistencia local + exportar/importar JSON.
+
+### Qué se construyó
+- **`js/game.js`:** escena Phaser. Genera texturas (jugador 2 frames + coches por
+  color) sin assets binarios; dibuja al jugador centrado y proyecta los coches
+  desde lat/lng reales con `map.project`. Degradación elegante: si Phaser no
+  carga, se usa el avatar DOM anterior.
+- **`js/vehicles.js`:** generación de coches en posiciones libres (predicado
+  edificio+límite), `vehiculoCercanoLibre`.
+- **`js/player.js`:** modo vehículo (velocidad mayor, el coche se mueve con el
+  jugador, subir/bajar), bandera `moviendo` para animación, tecla F/Enter.
+- **`js/notes.js`:** notas con texto + foto (reescalada/comprimida), marcadores
+  💬/📷, formulario y vista, **exportar/importar** JSON. Guarda en localStorage
+  por colonia.
+- **`js/poi.js`:** la ficha de cada POI ahora muestra y permite **agregar
+  comentarios** sobre ese lugar.
+- **UI/SW:** botones 🚗 y 📝, paneles de nota, capa `#phaser`, `sw.js` v3 cachea
+  los módulos nuevos. Phaser y MapLibre se cargan por CDN.
+
+### Validación
+- `node --check` OK en los 11 módulos + `sw.js`.
+- Test de `vehicles.js`: genera 6/6, respeta el predicado de posición libre,
+  queda dentro del radio (máx ~437 m < 600), `vehiculoCercanoLibre` correcto.
+- Verificados todos los `id` del DOM referenciados por el JS (19/19 presentes).
+
+### Nota importante sobre los comentarios
+Al ser PWA **sin backend**, los comentarios se guardan en el dispositivo. Para
+que otra persona los vea hay **Exportar/Importar** (archivo JSON). El compartir
+automático entre usuarios queda propuesto (backend) para una próxima fase.
+
 ## Pendientes / próximas sesiones
+- **Backend para notas compartidas** entre usuarios (Supabase/Firebase) o un
+  archivo de "notas comunitarias" versionado en el repo. Hoy las notas son
+  locales + exportar/importar JSON.
 - Colisión con un radio del jugador (no solo punto) para sentirse más sólido.
-- Vehículos / velocidad variable (Fase 3) y migración a Phaser.
+- Tráfico/IA de vehículos, peatones (NPCs) y sonido.
 - Misiones encadenadas e informativas (recorridos por POIs).
-- Cache offline de POIs y edificios por zona.
+- Cache offline de POIs y edificios por zona; cachear Phaser/MapLibre del CDN.
 
 ## Notas técnicas
 - Sin bundler: HTML/CSS/JS vanilla + ES modules.

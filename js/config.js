@@ -60,6 +60,13 @@ export const CONFIG = {
     velocidadMs: 18,
   },
 
+  // Vehículos (Fase 3): se generan en calles libres de la colonia.
+  vehiculo: {
+    velocidadMs: 34, // más rápido que a pie
+    cantidad: 6, // cuántos coches generar
+    distanciaSubirM: 16, // distancia para poder abordar
+  },
+
   // Overpass API (OpenStreetMap). NUNCA Google.
   overpass: {
     endpoint: "https://overpass-api.de/api/interpreter",

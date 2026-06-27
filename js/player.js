@@ -3,6 +3,7 @@
 import { CONFIG } from "./config.js";
 import { getMapa } from "./map.js";
 import { hayColision, dentroDeLimite } from "./world.js";
+import { vehiculoCercanoLibre } from "./vehicles.js";
 
 const METROS_POR_GRADO_LAT = 111320;
 
@@ -10,8 +11,11 @@ export class Jugador {
   constructor() {
     this.lat = CONFIG.zona.centro.lat;
     this.lng = CONFIG.zona.centro.lng;
-    this.velocidad = CONFIG.jugador.velocidadMs; // m/s
     this.heading = 0; // grados, 0 = norte
+    this.moviendo = false;
+    this.enVehiculo = false;
+    this.vehiculo = null;
+    this.onMensaje = null; // callback para avisos en pantalla
     this.input = { up: false, down: false, left: false, right: false };
     this.el = document.getElementById("player");
     this._ultimoT = 0;
@@ -36,6 +40,54 @@ export class Jugador {
     return { lat: this.lat, lng: this.lng };
   }
 
+  _msg(t) {
+    if (this.onMensaje) this.onMensaje(t);
+  }
+
+  // Sube al vehículo libre más cercano o baja del actual.
+  alternarVehiculo() {
+    if (this.enVehiculo) {
+      const v = this.vehiculo;
+      // Bajar: coloca al jugador en un lado libre del coche.
+      const off = 0.00006; // ~6.7 m
+      const opciones = [
+        [this.lat + off, this.lng],
+        [this.lat - off, this.lng],
+        [this.lat, this.lng + off],
+        [this.lat, this.lng - off],
+      ];
+      for (const [la, ln] of opciones) {
+        if (dentroDeLimite(la, ln) && !hayColision(la, ln)) {
+          this.lat = la;
+          this.lng = ln;
+          break;
+        }
+      }
+      if (v) v.ocupado = false;
+      this.enVehiculo = false;
+      this.vehiculo = null;
+      getMapa().setCenter([this.lng, this.lat]);
+      this._msg("🚶 Bajaste del vehículo");
+    } else {
+      const v = vehiculoCercanoLibre(
+        this.lat,
+        this.lng,
+        CONFIG.vehiculo.distanciaSubirM,
+      );
+      if (!v) {
+        this._msg("No hay ningún vehículo cerca para subir");
+        return;
+      }
+      this.lat = v.lat;
+      this.lng = v.lng;
+      v.ocupado = true;
+      this.enVehiculo = true;
+      this.vehiculo = v;
+      getMapa().setCenter([this.lng, this.lat]);
+      this._msg("🚗 ¡Conduciendo! (más rápido)");
+    }
+  }
+
   _loop() {
     if (!this._activo) return;
     const ahora = performance.now();
@@ -49,13 +101,18 @@ export class Jugador {
     if (this.input.right) dx += 1;
     if (this.input.left) dx -= 1;
 
-    if (dx !== 0 || dy !== 0) {
+    this.moviendo = dx !== 0 || dy !== 0;
+
+    if (this.moviendo) {
       // Normaliza diagonal para velocidad constante.
       const mag = Math.hypot(dx, dy);
       dx /= mag;
       dy /= mag;
 
-      const distancia = this.velocidad * dt; // metros este frame
+      const vel = this.enVehiculo
+        ? CONFIG.vehiculo.velocidadMs
+        : CONFIG.jugador.velocidadMs;
+      const distancia = vel * dt; // metros este frame
       const metrosNorte = dy * distancia;
       const metrosEste = dx * distancia;
 
@@ -78,10 +135,16 @@ export class Jugador {
 
       // heading en pantalla: 0 = arriba (norte), gira en sentido horario.
       this.heading = (Math.atan2(dx, dy) * 180) / Math.PI;
-      this.el.style.transform = `rotate(${this.heading}deg)`;
+      if (this.el) this.el.style.transform = `rotate(${this.heading}deg)`;
 
-      const mapa = getMapa();
-      mapa.setCenter([this.lng, this.lat]);
+      // Si va en coche, el vehículo se mueve con el jugador.
+      if (this.enVehiculo && this.vehiculo) {
+        this.vehiculo.lat = this.lat;
+        this.vehiculo.lng = this.lng;
+        this.vehiculo.heading = this.heading;
+      }
+
+      getMapa().setCenter([this.lng, this.lat]);
     }
 
     this._raf = requestAnimationFrame(() => this._loop());
@@ -107,6 +170,11 @@ export class Jugador {
       if (dir) {
         e.preventDefault();
         this._set(dir, true);
+      }
+      // Subir/bajar del vehículo con F o Enter.
+      if ((e.code === "KeyF" || e.code === "Enter") && !e.repeat) {
+        e.preventDefault();
+        this.alternarVehiculo();
       }
     });
     window.addEventListener("keyup", (e) => {

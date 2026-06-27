@@ -2,6 +2,7 @@
 // NUNCA Google: solo OSM.
 import { CONFIG } from "./config.js";
 import { getMapa } from "./map.js";
+import { notasDePoi, abrirFormulario, abrirVista } from "./notes.js";
 
 const marcadores = [];
 const pois = []; // [{ id, lat, lng, cat, tags, amenity, elMarker }]
@@ -176,11 +177,12 @@ function direccion(t) {
   return calle || null;
 }
 
-export function mostrarFicha({ el, tags, cat }) {
+export function mostrarFicha({ el, tags, cat, lat, lng }) {
   const ficha = document.getElementById("ficha");
+  const id = `${el.type}/${el.id}`;
+  const nombre = tags.name || cat.etiqueta;
   document.getElementById("ficha-icono").textContent = cat.icono;
-  document.getElementById("ficha-nombre").textContent =
-    tags.name || cat.etiqueta;
+  document.getElementById("ficha-nombre").textContent = nombre;
   document.getElementById("ficha-tipo").textContent = cat.etiqueta;
 
   const dl = document.getElementById("ficha-datos");
@@ -214,7 +216,48 @@ export function mostrarFicha({ el, tags, cat }) {
   const enlace = document.getElementById("ficha-osm");
   enlace.href = `https://www.openstreetmap.org/${el.type}/${el.id}`;
 
+  pintarComentarios(id, nombre, lat, lng);
+
   ficha.classList.remove("oculto");
+}
+
+// Sección de comentarios de la comunidad dentro de la ficha del POI.
+function pintarComentarios(poiId, nombre, lat, lng) {
+  const cont = document.getElementById("ficha-comentarios");
+  if (!cont) return;
+  const lista = notasDePoi(poiId);
+  let html = `<h3 class="ficha-coment-titulo">💬 Comentarios (${lista.length})</h3>`;
+  if (lista.length) {
+    html += '<div class="ficha-coment-lista">';
+    for (const n of lista) {
+      const fecha = new Date(n.fecha).toLocaleDateString("es-MX");
+      html += `<button class="ficha-coment" data-id="${n.id}">
+        ${n.foto ? "📷 " : ""}${escapar(n.texto || "(foto)")}
+        <small>${fecha}</small>
+      </button>`;
+    }
+    html += "</div>";
+  } else {
+    html += '<p class="ficha-coment-vacio">Aún no hay comentarios. ¡Sé el primero!</p>';
+  }
+  html += `<button class="ficha-coment-add" id="ficha-coment-add">➕ Agregar comentario / foto</button>`;
+  cont.innerHTML = html;
+
+  cont.querySelectorAll(".ficha-coment").forEach((b) => {
+    b.addEventListener("click", () => {
+      const n = lista.find((x) => x.id === b.dataset.id);
+      if (n) abrirVista(n);
+    });
+  });
+  document.getElementById("ficha-coment-add").addEventListener("click", () => {
+    abrirFormulario({ poiId, poiNombre: nombre, lat, lng });
+  });
+}
+
+function escapar(s) {
+  const d = document.createElement("div");
+  d.textContent = s;
+  return d.innerHTML;
 }
 
 export function cerrarFicha() {

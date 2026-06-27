@@ -4,7 +4,7 @@
 //  - Teselas del mapa: stale-while-revalidate (offline parcial donde ya navegaste).
 //  - Overpass (POIs) y demás: network-first.
 
-const VERSION = "v2";
+const VERSION = "v3";
 const SHELL_CACHE = `cr-shell-${VERSION}`;
 const TILE_CACHE = `cr-tiles-${VERSION}`;
 
@@ -21,6 +21,9 @@ const SHELL_ASSETS = [
   "./js/geo.js",
   "./js/world.js",
   "./js/mission.js",
+  "./js/vehicles.js",
+  "./js/game.js",
+  "./js/notes.js",
   "./icons/icon.svg",
   "./icons/icon-maskable.svg",
 ];
